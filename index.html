@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rabis Ahmed — CMS Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <style>
+    :root {
+      --bg: #070709;
+      --bg2: #0d0b14;
+      --bg3: #13101e;
+      --purple: #7c3aed;
+      --purple-light: #a855f7;
+      --purple-glow: #c084fc;
+      --accent: #e879f9;
+      --text: #e2d9f3;
+      --muted: #8b7aaa;
+      --dim: #4a3f6e;
+      --border: rgba(124,58,237,0.18);
+      --border-hi: rgba(168,85,247,0.45);
+      --card: rgba(16,13,26,0.85);
+      --glow: 0 0 40px rgba(124,58,237,0.25);
+      --glow-sm: 0 0 18px rgba(124,58,237,0.18);
+      --radius: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ── cursor ── */
+    #cur { position:fixed; width:10px; height:10px; background:var(--purple-light); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:screen; transition:background .2s; }
+    #cur-ring { position:fixed; width:34px; height:34px; border:1px solid rgba(168,85,247,.45); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .2s,height .2s,border-color .2s; }
+    body:has(a:hover) #cur-ring, body:has(button:hover) #cur-ring { width:52px; height:52px; border-color:var(--accent); }
+
+    /* ── bg orbs ── */
+    .orbs { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .orb { position:absolute; border-radius:50%; filter:blur(90px); animation:drift 14s ease-in-out infinite; }
+    .o1 { width:520px;height:520px; background:radial-gradient(circle,rgba(124,58,237,.13),transparent 70%); top:-180px;left:-80px; }
+    .o2 { width:420px;height:420px; background:radial-gradient(circle,rgba(232,121,249,.09),transparent 70%); top:45%;right:-160px; animation-delay:-5s; }
+    .o3 { width:360px;height:360px; background:radial-gradient(circle,rgba(74,26,138,.18),transparent 70%); bottom:-80px;left:32%; animation-delay:-9s; }
+    @keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 40%{transform:translate(28px,-36px) scale(1.04)} 70%{transform:translate(-18px,18px) scale(.97)} }
+
+    /* ── layout shell ── */
+    .shell {
+      position: relative; z-index: 2;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+      gap: 0 32px;
+      align-items: start;
+    }
+
+    /* ── sidebar ── */
+    .sidebar {
+      grid-row: 1 / 3;
+      position: sticky;
+      top: 40px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      backdrop-filter: blur(24px);
+      box-shadow: var(--glow);
+    }
+    .avatar-wrap {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--accent));
+      padding: 2px;
+      margin: 0 auto 16px;
+    }
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 2rem;
+      color: var(--purple-glow);
+    }
+    .sb-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 1.15rem;
+      text-align: center; margin-bottom: 6px;
+    }
+    .sb-role {
+      display: block;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem; letter-spacing:.08em;
+      background: rgba(124,58,237,.18);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 4px 12px;
+      color: var(--purple-glow);
+      margin: 0 auto 20px;
+      width: fit-content;
+    }
+    .sb-sep { height:1px; background: var(--border); margin: 16px 0; }
+    .contacts { list-style:none; display:flex; flex-direction:column; gap:14px; }
+    .contact-item { display:flex; align-items:flex-start; gap:12px; }
+    .ci-icon {
+      width:36px; height:36px; flex-shrink:0;
+      background:rgba(124,58,237,.12);
+      border:1px solid var(--border);
+      border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--purple-glow); font-size:1rem;
+    }
+    .ci-label { font-family:'DM Mono',monospace; font-size:.6rem; color:var(--dim); letter-spacing:.06em; margin-bottom:2px; }
+    .ci-val { font-size:.82rem; color:var(--muted); word-break:break-all; }
+    .ci-val a { transition:color .2s; }
+    .ci-val a:hover { color:var(--purple-glow); }
+    .socials { display:flex; justify-content:center; gap:12px; margin-top:20px; }
+    .soc-link {
+      width:38px; height:38px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--muted); font-size:1.1rem;
+      transition:all .2s;
+    }
+    .soc-link:hover { border-color:var(--border-hi); color:var(--purple-glow); box-shadow:var(--glow-sm); transform:translateY(-2px); }
+
+    /* ── topnav tabs ── */
+    .topnav {
+      grid-column: 2;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      display: flex; gap: 4px;
+      backdrop-filter: blur(24px);
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      background: transparent;
+      border: none; border-radius: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: .75rem; letter-spacing:.06em;
+      color: var(--muted);
+      cursor: none;
+      transition: all .22s;
+      text-transform: capitalize;
+    }
+    .tab-btn:hover { color:var(--text); background:rgba(124,58,237,.1); }
+    .tab-btn.active {
+      background: var(--purple);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124,58,237,.4);
+    }
+
+    /* ── main content area ── */
+    .content-area { grid-column: 2; }
+    .page { display:none; }
+    .page.active { display:block; animation:fadeIn .35s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+    .page-title {
+      font-family:'Syne',sans-serif; font-weight:800;
+      font-size:1.8rem; letter-spacing:-.02em;
+      margin-bottom:32px;
+      padding-bottom:16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:10px;
+    }
+    .page-title::before {
+      content:'';
+      display:inline-block; width:4px; height:1.6rem;
+      background:linear-gradient(to bottom,var(--purple),var(--accent));
+      border-radius:2px;
+    }
+
+    /* ─── ABOUT page ─── */
+    .about-text p {
+      font-size:.95rem; line-height:1.8; color:var(--muted);
+      margin-bottom:16px;
+    }
+    .services-title {
+      font-family:'Syne',sans-serif; font-weight:700;
+      font-size:1.1rem; margin:36px 0 20px;
+      color:var(--text);
+    }
+    .services-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+      gap:18px; margin-bottom:40px;
+    }
+    .svc-card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:10px; padding:22px;
+      transition:all .3s; position:relative; overflow:hidden;
+    }
+    .svc-card::before {
+      content:''; position:absolute; top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,var(--purple),var(--accent));
+      transform:scaleX(0); transition:transform .3s;
+    }
+    .svc-card:hover { border-color:var(--border-hi); transform:translateY(-4px); box-shadow:var(--glow-sm); }
+    .svc-card:hover::before { transform:scaleX(1); }
+    .svc-icon { font-size:1.6rem; margin-bottom:10px; }
+    .svc-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; margin-bottom:8px; }
+    .svc-desc { font-size:.82rem; line-height:1.65; color:var(--muted); }
+
+    /* testimonials */
+    .section-subtitle { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin:36px 0 20px; }
+    .testi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-bottom:40px; }
+    .testi-card {
+      background:var(--card); border:1px solid var(--border); border-radius:10px; padding:22px;
+      transition:all .3s;
+    }
+    .testi-card:hover { border-color:var(--border-hi); box-shadow:var(--glow-sm); }
+    .testi-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .testi-avatar {
+      width:44px; height:44px; border-radius:50%;
+      background:linear-gradient(135deg,var(--purple),var(--accent));
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Syne',sans-serif; font-weight:700; font-size:1rem;
+      flex-shrink:0; color:#fff;
+    }
+    .testi-name { font-family:'Syne',sans-serif; font-weight:600; font-size:.9rem; }
+    .testi-text { font-size:.82rem; line-height:1.7; color:var(--muted); }
+
+    /* clients */
+    .clients-grid {
+      display:flex; flex-wrap:wrap; gap:14px; margin-bottom:20px;
+    }
+    .client-chip {
+      background:rgba(124,58,237,.08);
+      border:1px solid var(--border);
+      border-radius:6px; padding:8px 16px;
+      font-family:'DM Mono',monospace; font-size:.72rem;
+      color:var(--muted); transition:all .2s;
+    }
+    .client-chip:hover { border-color:var(--border-hi); color:var(--purple-glow); background:rgba(124,58,237,.15); }
+
+    /* ─── RESUME page ─── */
+    .timeline-section { margin-bottom:40px; }
+    .tl-header {
+      display:flex; align-items:center; gap:12px;
+      font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem;
+      margin-bottom:24px; color:var(--text);
+    }
+    .tl-icon {
+      width:36px; height:36px;
+      background:rgba(124,58,237,.15);
+      border:1px solid var(--border);
+      border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--purple-glow); font-size:1rem;
+    }
+    .timeline { position:relative; padding-left:28px; }
+    .timeline::before {
+      content:''; position:absolute; left:0; top:0; bottom:0;
+      width:1px; background:linear-gradient(to bottom,var(--purple),transparent);
+    }
+    .tl-item { position:relative; padding-bottom:32px; }
+    .tl-item::before {
+      content:''; position:absolute; left:-32px; top:5px;
+      width:9px; height:9px; border-radius:50%;
+      background:var(--purple); box-shadow:0 0 10px var(--purple);
+    }
+    .tl-date {
+      font-family:'DM Mono',monospace; font-size:.68rem;
+      color:var(--purple-light); letter-spacing:.08em; margin-bottom:4px;
+    }
+    .tl-role { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:2px; }
+    .tl-desc { font-size:.85rem; line-height:1.7; color:var(--muted); margin-top:8px; }
+
+    /* skills bars */
+    .skills-list { display:flex; flex-direction:column; gap:18px; }
+    .skill-row {}
+    .skill-info { display:flex; justify-content:space-between; margin-bottom:6px; }
+    .skill-name { font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:500; }
+    .skill-pct { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--purple-glow); }
+    .skill-bar { height:5px; background:rgba(124,58,237,.12); border-radius:3px; overflow:hidden; }
+    .skill-fill {
+      height:100%; border-radius:3px;
+      background:linear-gradient(90deg,var(--purple),var(--accent));
+      width:0; transition:width 1.1s cubic-bezier(.23,1,.32,1);
+    }
+
+    /* ─── PORTFOLIO page ─── */
+    .filter-bar {
+      display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px;
+    }
+    .filter-btn {
+      font-family:'DM Mono',monospace; font-size:.7rem; letter-spacing:.06em;
+      padding:7px 16px;
+      background:rgba(124,58,237,.07);
+      border:1px solid var(--border);
+      border-radius:4px; color:var(--muted);
+      cursor:none; transition:all .2s;
+    }
+    .filter-btn:hover { color:var(--text); border-color:var(--border-hi); }
+    .filter-btn.active { background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 4px 18px rgba(124,58,237,.4); }
+
+    .projects-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:20px;
+    }
+    .proj-card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:10px; overflow:hidden;
+      transition:all .3s cubic-bezier(.23,1,.32,1);
+    }
+    .proj-card:hover { border-color:var(--border-hi); transform:translateY(-6px); box-shadow:0 24px 50px rgba(0,0,0,.4),var(--glow-sm); }
+    .proj-card[data-hidden] { display:none; }
+    .proj-img-wrap {
+      position:relative; overflow:hidden;
+      height:160px; background:var(--bg3);
+    }
+    .proj-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+    .proj-card:hover .proj-img-wrap img { transform:scale(1.06); }
+    .proj-overlay {
+      position:absolute; inset:0;
+      background:rgba(7,7,9,.75);
+      display:flex; align-items:center; justify-content:center;
+      opacity:0; transition:opacity .3s;
+    }
+    .proj-card:hover .proj-overlay { opacity:1; }
+    .proj-eye {
+      width:44px; height:44px;
+      background:var(--purple); border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-size:1.2rem;
+      transform:scale(.7); transition:transform .3s;
+    }
+    .proj-card:hover .proj-eye { transform:scale(1); }
+    .proj-body { padding:16px; }
+    .proj-cat-tag {
+      font-family:'DM Mono',monospace; font-size:.62rem; letter-spacing:.1em;
+      color:var(--purple-light); text-transform:uppercase; margin-bottom:6px;
+    }
+    .proj-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.95rem; margin-bottom:6px; transition:color .2s; }
+    .proj-card:hover .proj-name { color:var(--purple-glow); }
+    .proj-desc { font-size:.78rem; line-height:1.6; color:var(--muted); }
+
+    /* ─── CONTACT page ─── */
+    .contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+    .contact-info-box {
+      background:var(--card); border:1px solid var(--border); border-radius:10px; padding:28px;
+    }
+    .contact-info-box h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:20px; }
+    .contact-list { list-style:none; display:flex; flex-direction:column; gap:16px; }
+    .map-box {
+      background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+    }
+    .map-box iframe { width:100%; height:100%; min-height:300px; display:block; border:0; filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+    .social-section { margin-top:28px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:28px; }
+    .social-section h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:16px; }
+    .social-big { display:flex; gap:14px; flex-wrap:wrap; }
+    .social-big-link {
+      display:flex; align-items:center; gap:10px;
+      padding:11px 20px;
+      background:rgba(124,58,237,.08);
+      border:1px solid var(--border); border-radius:8px;
+      font-family:'DM Mono',monospace; font-size:.75rem;
+      color:var(--muted); transition:all .2s;
+    }
+    .social-big-link:hover { border-color:var(--border-hi); color:var(--purple-glow); background:rgba(124,58,237,.15); transform:translateY(-2px); }
+    .social-big-link ion-icon { font-size:1.1rem; }
+
+    /* ── footer ── */
+    .footer-bar {
+      position:relative; z-index:2;
+      text-align:center; padding:28px;
+      font-family:'DM Mono',monospace; font-size:.68rem;
+      color:var(--dim); border-top:1px solid var(--border);
+      margin-top:40px;
+    }
+    .footer-bar span { color:var(--purple-light); }
+
+    /* ── responsive ── */
+    @media(max-width:860px){
+      .shell { grid-template-columns:1fr; grid-template-rows:auto; padding:16px 16px 40px; gap:0; }
+      .sidebar { grid-row:1; position:static; margin-bottom:20px; }
+      .topnav { grid-column:1; }
+      .content-area { grid-column:1; }
+      .contact-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:540px){
+      .tab-btn { font-size:.65rem; padding:9px 4px; }
+      .projects-grid { grid-template-columns:1fr; }
+      .testi-grid { grid-template-columns:1fr; }
+      .services-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div>
+  <div id="cur-ring"></div>
+  <div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+  <div class="shell">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar">
+      <div class="avatar-wrap">
+        <div class="avatar-inner">RA</div>
+      </div>
+      <h1 class="sb-name">Rabis Ahmed</h1>
+      <span class="sb-role">CMS Developer</span>
+      <div class="sb-sep"></div>
+      <ul class="contacts">
+        <li class="contact-item">
+          <div class="ci-icon"><ion-icon name="mail-outline"></ion-icon></div>
+          <div><div class="ci-label">Email</div><div class="ci-val"><a href="mailto:rabisahmed01@gmail.com">rabisahmed01@gmail.com</a></div></div>
+        </li>
+        <li class="contact-item">
+          <div class="ci-icon"><ion-icon name="phone-portrait-outline"></ion-icon></div>
+          <div><div class="ci-label">Phone</div><div class="ci-val"><a href="tel:+923240244362">+92 3240244362</a></div></div>
+        </li>
+        <li class="contact-item">
+          <div class="ci-icon"><ion-icon name="calendar-outline"></ion-icon></div>
+          <div><div class="ci-label">Birthday</div><div class="ci-val">Feb 28, 2006</div></div>
+        </li>
+        <li class="contact-item">
+          <div class="ci-icon"><ion-icon name="location-outline"></ion-icon></div>
+          <div><div class="ci-label">Location</div><div class="ci-val">C-68/2 Gulberg, near Cafe Piyala, Karachi</div></div>
+        </li>
+      </ul>
+      <div class="sb-sep"></div>
+      <div class="socials">
+        <a href="https://www.linkedin.com/in/rabis-ahmed-548421295" target="_blank" class="soc-link" title="LinkedIn"><ion-icon name="logo-linkedin"></ion-icon></a>
+        <a href="https://www.facebook.com/share/1FCeG1V5Gd/?mibextid=wwXIfr" target="_blank" class="soc-link" title="Facebook"><ion-icon name="logo-facebook"></ion-icon></a>
+        <a href="https://www.instagram.com/whoisbunnyanyways?igsh=MXNhenZ3bDB4djQ5aQ%3D%3D&utm_source=qr" target="_blank" class="soc-link" title="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+      </div>
+    </aside>
+
+    <!-- ═══ TOP NAV TABS ═══ -->
+    <nav class="topnav">
+      <button class="tab-btn active" data-tab="about">About</button>
+      <button class="tab-btn" data-tab="resume">Resume</button>
+      <button class="tab-btn" data-tab="portfolio">Portfolio</button>
+      <button class="tab-btn" data-tab="contact">Contact</button>
+    </nav>
+
+    <!-- ═══ CONTENT AREA ═══ -->
+    <div class="content-area">
+
+      <!-- ── ABOUT ── -->
+      <div class="page active" id="page-about">
+        <h2 class="page-title">About me</h2>
+        <div class="about-text">
+          <p>I'm a Website Developer with years of experience specializing in WordPress. I focus on creating user-friendly designs and seamless functionality, turning ideas into reality with clean, efficient code. I can convert designs from PSD, XD, or Figma into responsive WordPress sites using Bootstrap. I'm skilled in Custom Post Types and well-versed in popular page builders like Kadence Blocks, Elementor, Divi, WP Bakery, and more. Over the years, I've worked with themes like Kadence, Astra, BeTheme, and plugins like WooCommerce, Contact Form 7, Gravity Forms, and LearnPress.</p>
+          <p>Beyond WordPress, I'm also experienced in Webflow development, creating dynamic sites with its CMS for custom listings and post types. I've worked on other platforms too, like WIX, Squarespace, and Craft CMS. With a solid background in HTML, CSS, SCSS, and MySQL, I can handle front-end tasks with ease. I've also set up e-commerce stores on platforms like Square.com and Weebly, managing products and store details efficiently.</p>
+          <p>I'm passionate about building websites that are visually appealing and easy to use. I love solving problems and paying attention to the smallest details to deliver high-quality work. If you'd like to collaborate or discuss opportunities, let's connect on LinkedIn!</p>
+        </div>
+
+        <h3 class="services-title">What I'm doing</h3>
+        <div class="services-grid">
+          <div class="svc-card">
+            <div class="svc-icon">🎨</div>
+            <div class="svc-name">Web Design</div>
+            <div class="svc-desc">Crafting modern, high-quality, and user-centered designs that meet professional standards and elevate user experiences.</div>
+          </div>
+          <div class="svc-card">
+            <div class="svc-icon">💻</div>
+            <div class="svc-name">Web Development</div>
+            <div class="svc-desc">Delivering robust and scalable websites with clean code and best practices, specializing in WordPress and Webflow.</div>
+          </div>
+          <div class="svc-card">
+            <div class="svc-icon">🔧</div>
+            <div class="svc-name">CMS Integration</div>
+            <div class="svc-desc">Expert in CMS platforms like WordPress, Webflow, Wix, and Squarespace, with seamless, responsive design-to-platform conversion.</div>
+          </div>
+          <div class="svc-card">
+            <div class="svc-icon">🛒</div>
+            <div class="svc-name">E-commerce Solutions</div>
+            <div class="svc-desc">Building and optimizing e-commerce websites using WooCommerce, LearnPress, and Square, ensuring smooth functionality and performance.</div>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle">Testimonials</h3>
+        <div class="testi-grid">
+          <div class="testi-card">
+            <div class="testi-top">
+              <div class="testi-avatar">NZ</div>
+              <div class="testi-name">Naveed Zafar</div>
+            </div>
+            <p class="testi-text">I've worked closely with Rabis Ahmed on CMS development projects and highly recommend them. Their proficiency in CMS platforms is commendable, bringing both technical expertise and a keen eye for detail to every project.</p>
+          </div>
+          <div class="testi-card">
+            <div class="testi-top">
+              <div class="testi-avatar">M</div>
+              <div class="testi-name">Marina</div>
+            </div>
+            <p class="testi-text">Recently I have worked on a WordPress project with Rabis Ahmed. He is a senior Developer and I highly recommend for your CMS based project.</p>
+          </div>
+          <div class="testi-card">
+            <div class="testi-top">
+              <div class="testi-avatar">LI</div>
+              <div class="testi-name">Laiba Iqbal</div>
+            </div>
+            <p class="testi-text">I had the pleasure of collaborating with Rabis Ahmed on several web development projects. His deep knowledge of CMS platforms, particularly WordPress, combined with excellent problem-solving skills, makes him a standout developer.</p>
+          </div>
+          <div class="testi-card">
+            <div class="testi-top">
+              <div class="testi-avatar">WA</div>
+              <div class="testi-name">Wajid Ali</div>
+            </div>
+            <p class="testi-text">I highly recommend my dedicated and hardworking friend who excelled as my junior at university. His skill set spans WooCommerce, WordPress Development, HTML5, UX/UI Design, and Web Development. A passionate self-motivated individual, he's an asset to any team.</p>
+          </div>
+        </div>
+
+        <h3 class="section-subtitle">Clients</h3>
+        <div class="clients-grid">
+          <a href="https://thepointkitchen.ie/" target="_blank" class="client-chip">The Point Kitchen</a>
+          <a href="https://auadviser.com/" target="_blank" class="client-chip">AU Adviser</a>
+          <a href="https://solarcraft.ie/" target="_blank" class="client-chip">Solar Craft</a>
+          <a href="https://sohogrill.pk/" target="_blank" class="client-chip">Soho Grill</a>
+          <a href="https://nexomos.com/" target="_blank" class="client-chip">Nexomos</a>
+          <a href="https://juicetogo.ca/" target="_blank" class="client-chip">Juice To Go</a>
+          <a href="http://synko.tech/" target="_blank" class="client-chip">Synko</a>
+          <a href="https://inkwellbookwriting.com/" target="_blank" class="client-chip">Inkwell Book Writing</a>
+          <a href="https://cloud9shishalounge.com/" target="_blank" class="client-chip">Cloud 9 Shisha Lounge</a>
+          <a href="https://thriversity.ie/" target="_blank" class="client-chip">Thriversity</a>
+          <a href="https://absoltech.com/" target="_blank" class="client-chip">Absol Tech</a>
+        </div>
+      </div>
+
+      <!-- ── RESUME ── -->
+      <div class="page" id="page-resume">
+        <h2 class="page-title">Resume</h2>
+
+        <div class="timeline-section">
+          <div class="tl-header"><div class="tl-icon"><ion-icon name="school-outline"></ion-icon></div>Education</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">2023 – 2025</div>
+              <div class="tl-role">Aligarh Institute Of Technology</div>
+              <div class="tl-desc">Software Engineering</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">2022</div>
+              <div class="tl-role">The Caspian College (Morning)</div>
+              <div class="tl-desc">Intermediate (Computer Science)</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">2020</div>
+              <div class="tl-role">Nasra High School</div>
+              <div class="tl-desc">Matriculation (Science)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-section">
+          <div class="tl-header"><div class="tl-icon"><ion-icon name="briefcase-outline"></ion-icon></div>Experience</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">June 2025 – Present</div>
+              <div class="tl-role">CMS Developer — Devop360</div>
+              <div class="tl-desc">Spearheaded development of various website types using LMS, WooCommerce, and membership systems. Designed and optimized websites for performance, focusing on speed, responsiveness, and SEO best practices. Implemented email integrations using Fluent Forms, creating multi-step forms and dashboards for seamless user management. Managed LMS platforms, creating and organizing courses, memberships, and dashboards. Customized WooCommerce stores including product variations, dual product options, and automated workflows for dynamic e-commerce solutions.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">June 2022 – November 2024</div>
+              <div class="tl-role">WordPress Developer — Digital Cube</div>
+              <div class="tl-desc">Built websites for clients using WordPress and Bootstrap, converting designs from PSD/XD/Figma to responsive websites. Customized themes to meet client requirements, wrote clean code using HTML, CSS, and ensured cross-browser compatibility.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">May 2020 – April 2022</div>
+              <div class="tl-role">Freelance Roles (Remote)</div>
+              <div class="tl-desc">Developed dynamic websites with WordPress and Bootstrap, ensuring design-to-development consistency. Customized websites with WP Bakery, Elementor, and diverse themes like Astra, BeTheme, and plugins such as Gravity Forms, LearnPress. Expanded skills in Webflow CMS, creating custom listing types and layouts. Broadened expertise by working on CMS platforms like WIX, Squarespace, and Craft.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-section">
+          <div class="tl-header"><div class="tl-icon"><ion-icon name="code-slash-outline"></ion-icon></div>My Skills</div>
+          <div class="skills-list" id="skillsList">
+            <div class="skill-row">
+              <div class="skill-info"><span class="skill-name">Front-End CMS Development</span><span class="skill-pct">90%</span></div>
+              <div class="skill-bar"><div class="skill-fill" data-w="90%"></div></div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-info"><span class="skill-name">SaaS / CMS Tools Integration</span><span class="skill-pct">80%</span></div>
+              <div class="skill-bar"><div class="skill-fill" data-w="80%"></div></div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-info"><span class="skill-name">CMS Customization (JavaScript / PHP)</span><span class="skill-pct">85%</span></div>
+              <div class="skill-bar"><div class="skill-fill" data-w="85%"></div></div>
+            </div>
+            <div class="skill-row">
+              <div class="skill-info"><span class="skill-name">HTML / CSS / JS / PHP / SQL</span><span class="skill-pct">80%</span></div>
+              <div class="skill-bar"><div class="skill-fill" data-w="80%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PORTFOLIO ── -->
+      <div class="page" id="page-portfolio">
+        <h2 class="page-title">Portfolio</h2>
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="information-based">Information Based</button>
+          <button class="filter-btn" data-filter="service-based">Service Based</button>
+          <button class="filter-btn" data-filter="woo-commerce">WooCommerce</button>
+          <button class="filter-btn" data-filter="lms-education">LMS & Education</button>
+        </div>
+        <div class="projects-grid" id="projectsGrid">
+
+          <a href="https://playusgaa.com/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Play+Us+GAA" alt="Play Us GAA" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">Play Us GAA</div>
+              <div class="proj-desc">The PlayUs App allows members to arrange challenge matches, tournaments and blitzes for all age groups involved in GAA, LGFA and Camogie teams.</div>
+            </div>
+          </a>
+
+          <a href="https://www.loveself.uk/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=LoveSelf" alt="LoveSelf" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">LoveSelf</div>
+              <div class="proj-desc">Your self-love hub — from tests and diagnosis to expert guidance, coaching, and science-backed supplements. A holistic UK-made wellness brand.</div>
+            </div>
+          </a>
+
+          <a href="https://ahlesa.com/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Ahlesa" alt="Ahlesa" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Ahlesa</div>
+              <div class="proj-desc">A leading South African textile manufacturer since 1996, producing premium blankets, comforters, and rugs blending Turkish craftsmanship with sustainable innovation.</div>
+            </div>
+          </a>
+
+          <a href="https://careerssafari.com.au/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Careers+Safari" alt="Careers Safari" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Careers Safari</div>
+              <div class="proj-desc">An Australian-based career development platform offering personalized roadmaps, coaching, and real-world experiences to guide students from school to success.</div>
+            </div>
+          </a>
+
+          <a href="https://forus.global/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Forus+Global" alt="Forus Global" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">Forus Global</div>
+              <div class="proj-desc">A digital investment hub connecting global investors with vetted business opportunities across multiple sectors, simplifying how people invest in the future.</div>
+            </div>
+          </a>
+
+          <a href="https://mecdemag.com/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=MEC+Demag" alt="MEC Demag" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">MEC Demag</div>
+              <div class="proj-desc">Industrial crane systems, hoists, and mechanical engineering solutions built for performance, precision, and reliability in demanding sectors.</div>
+            </div>
+          </a>
+
+          <a href="https://saveourchildreneducationsierraleone.org/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Save+Our+Children" alt="Save Our Children" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Save Our Children Education Sierra Leone</div>
+              <div class="proj-desc">A non-profit initiative empowering Sierra Leone's children through education — rebuilding classrooms, supplying materials, and transforming futures.</div>
+            </div>
+          </a>
+
+          <a href="https://thespecterink.com/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=The+Specterink" alt="The Specterink" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">The Specterink</div>
+              <div class="proj-desc">A creative ghostwriting and publishing agency helping authors turn ideas into powerful, professionally crafted books ready for global audiences.</div>
+            </div>
+          </a>
+
+          <a href="https://thehousingadvocacy.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=The+Housing+Advocacy" alt="The Housing Advocacy" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">The Housing Advocacy</div>
+              <div class="proj-desc">Empowering Africa's communities through sustainable student housing, public-private partnerships, and climate-resilient development models.</div>
+            </div>
+          </a>
+
+          <a href="https://thegraphicconcept.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=The+Graphic+Concept" alt="The Graphic Concept" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">The Graphic Concept</div>
+              <div class="proj-desc">A UK-based creative agency offering logo design, web development, digital marketing, and branding services with a focus on innovation and client success.</div>
+            </div>
+          </a>
+
+          <a href="https://theacademicassistance.com/" target="_blank" class="proj-card" data-cat="lms-education">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Academic+Assistance" alt="The Academic Assistance" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">LMS & Education</div>
+              <div class="proj-name">The Academic Assistance</div>
+              <div class="proj-desc">A UK and US-based firm providing expert academic support — from essays and dissertations to research papers and proofreading — ensuring quality and on-time delivery.</div>
+            </div>
+          </a>
+
+          <a href="https://mindbodyenergymatters.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Mind+Body+Energy" alt="Mind Body Energy Matters" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Minds Body Energy Matters</div>
+              <div class="proj-desc">Explore transformative practices designed to support well-being — individual energy work using Eden Energy Medicine and more.</div>
+            </div>
+          </a>
+
+          <a href="https://flightsntravel.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=FlightsnTravel" alt="FlightsnTravel" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">FlightsnTravel</div>
+              <div class="proj-desc">Your one-stop destination for flights, hotels, car rentals, and unforgettable travel experiences made effortless.</div>
+            </div>
+          </a>
+
+          <a href="https://xomalabs-com.webflow.io/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Xoma+Labs" alt="Xoma Labs" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Xoma Labs</div>
+              <div class="proj-desc">Empowers modern humans with personalised glucose insights — unlocking energy, health, and longevity through innovative wearable tech and metabolic mastery.</div>
+            </div>
+          </a>
+
+          <a href="https://emblazonjewelry.com/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Emblazon+Jewelry" alt="Emblazon Jewelry" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Emblazon Jewelry</div>
+              <div class="proj-desc">Unique, customizable gifts — from jewelry to home décor — crafted to celebrate every special moment with quality, creativity, and personal touch.</div>
+            </div>
+          </a>
+
+          <a href="https://www.kirkcaldytaxis.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Kirkcaldy+Taxis" alt="Kirkcaldy Taxis" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Kirkcaldy Taxis</div>
+              <div class="proj-desc">Well established taxi and airport transfers company serving Kirkcaldy, Kinghorn, Burntisland, Lochgelly, Cardenden, Thornton and surrounding areas.</div>
+            </div>
+          </a>
+
+          <a href="https://britainacademics.co.uk/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Britain+Academics" alt="Britain Academics" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Britain Academics</div>
+              <div class="proj-desc">Started in 2016, growing from a few clients to a trusted global name, delivering quality services with commitment and care.</div>
+            </div>
+          </a>
+
+          <a href="https://w-d.ae/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=WellDone" alt="WellDone" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Welldone Retail Merchandising & Interiors</div>
+              <div class="proj-desc">A Dubai based production facility specialising in joinery for permanent and promotional branded retail and POS fixtures.</div>
+            </div>
+          </a>
+
+          <a href="https://dailydealshub.shop/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Daily+Deals+Hub" alt="Daily Deals Hub" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Daily Deals Hub</div>
+              <div class="proj-desc">Top-quality products at unbeatable prices with fast delivery, great service, and an easy, affordable shopping experience.</div>
+            </div>
+          </a>
+
+          <a href="https://academicwisdom.co.uk/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Academic+Wisdom" alt="Academic Wisdom" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Academic Wisdom</div>
+              <div class="proj-desc">Global academic support including essay, assignment, dissertation help, and editing with expert guidance, zero plagiarism, and 24/7 support.</div>
+            </div>
+          </a>
+
+          <a href="https://texas-mexicoattorneys.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Martinez+Law" alt="Law Offices of Ignacio G. Martinez" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Law Offices of Ignacio G. Martinez</div>
+              <div class="proj-desc">An attorney in Texas and Mexico, specializing in personal injury, insurance claims, immigration, and criminal defense.</div>
+            </div>
+          </a>
+
+          <a href="https://souzet.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Souzet" alt="Souzet" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Souzet</div>
+              <div class="proj-desc">Energy-efficient home upgrades through Mass Save, helping homeowners save money, improve comfort, and reduce their carbon footprint.</div>
+            </div>
+          </a>
+
+          <a href="https://theclasstaker.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=The+Class+Taker" alt="The Class Taker" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">The Class Taker</div>
+              <div class="proj-desc">Assists students with online classes, exams, and coursework, providing expert help for top grades and timely submissions.</div>
+            </div>
+          </a>
+
+          <a href="https://bfsaestheticsclinic.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=BFS+Aesthetics" alt="BFS Aesthetics" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">BFS Aesthetics</div>
+              <div class="proj-desc">Offers laser hair removal, skin brightening, scarring improvement, radiofrequency, skin rejuvenation, 3D Hydra facial, and advanced micromeshing.</div>
+            </div>
+          </a>
+
+          <a href="https://thepointkitchen.ie/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=The+Point+Kitchen" alt="The Point Kitchen" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">The Point Kitchen</div>
+              <div class="proj-desc">Combines culinary creativity with a commitment to excellence, serving dishes and drinks that offer an unforgettable dining experience.</div>
+            </div>
+          </a>
+
+          <a href="https://thriversity.ie/" target="_blank" class="proj-card" data-cat="lms-education">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Thriversity" alt="Thriversity" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">LMS & Education</div>
+              <div class="proj-name">Thriversity</div>
+              <div class="proj-desc">Empowers underprivileged youth with skill-based courses and internships to boost employability and break the poverty cycle.</div>
+            </div>
+          </a>
+
+          <a href="https://teachlearnresearch.com/" target="_blank" class="proj-card" data-cat="lms-education">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Teach+Learn+Research" alt="Teach Learn Research" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">LMS & Education</div>
+              <div class="proj-name">Teach Learn Research</div>
+              <div class="proj-desc">Providing high caliber instructional digital resources, serving both teachers and students in their educational journey.</div>
+            </div>
+          </a>
+
+          <a href="https://synko.tech/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Synko" alt="Synko" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">Synko</div>
+              <div class="proj-desc">Transform your business with Synko's AI-powered POS software, flexible hardware options, and seamless payment solutions.</div>
+            </div>
+          </a>
+
+          <a href="https://sublime-studio.ca/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Sublime+Studio" alt="Sublime Studio" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Sublime Studio</div>
+              <div class="proj-desc">Number one priority is ensuring that all clients leave feeling beautiful, confident and satisfied.</div>
+            </div>
+          </a>
+
+          <a href="https://sohogrill.pk/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Soho+Cafe+%26+Grill" alt="Soho Cafe & Grill" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">Soho Cafe & Grill</div>
+              <div class="proj-desc">Step into SOHO Cafe & Grill, where exceptional flavors from around the world meet in one extraordinary location.</div>
+            </div>
+          </a>
+
+          <a href="https://sketchmyidea.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Sketch+My+Idea" alt="Sketch My Idea" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Sketch My Idea</div>
+              <div class="proj-desc">Helping businesses transition through to digital world, developing easy to execute and reliable strategies with guaranteed results.</div>
+            </div>
+          </a>
+
+          <a href="https://nexomos.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Nexomos" alt="Nexomos" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Nexomos</div>
+              <div class="proj-desc">We empower businesses with cutting-edge SaaS and digital services.</div>
+            </div>
+          </a>
+
+          <a href="https://nexodesigns.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Nexo+Design" alt="Nexo Design" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Nexo Design</div>
+              <div class="proj-desc">Works with a team of enthusiastic designers and developers who are dedicated professionals in delivering the best websites for any business.</div>
+            </div>
+          </a>
+
+          <a href="https://juicetogo.ca/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Juice+To+Go" alt="Juice To Go" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Juice To Go</div>
+              <div class="proj-desc">Juice To Go expresses the idea of protecting and caring for our planet.</div>
+            </div>
+          </a>
+
+          <a href="https://inkwellbookwriting.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Inkwell" alt="Ink Well Book Writing" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Ink Well Book Writing</div>
+              <div class="proj-desc">Turn your ideas into a fresh book with our hire Ebook writer acting as your wordsmiths.</div>
+            </div>
+          </a>
+
+          <a href="https://cloud9shishalounge.com/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Cloud+9+Shisha" alt="Cloud 9 Shisha Lounge" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Cloud 9 Shisha Lounge</div>
+              <div class="proj-desc">A place to sit back and relax! Cloud 9 shisha lounge offers a wide range of shisha with flavourful drinks to go with it.</div>
+            </div>
+          </a>
+
+          <a href="https://badegg.club/" target="_blank" class="proj-card" data-cat="woo-commerce">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Bad+Egg" alt="Bad Egg" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">WooCommerce</div>
+              <div class="proj-name">Bad Egg</div>
+              <div class="proj-desc">Bad Egg has emerged as Ireland's leading Korean egg drop specialist.</div>
+            </div>
+          </a>
+
+          <a href="https://auadviser.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=AU+Adviser" alt="AU Adviser" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">AU Adviser</div>
+              <div class="proj-desc">Providing the best educational consultancy for more than 20 years with a record of consistently positive outcomes.</div>
+            </div>
+          </a>
+
+          <a href="https://absoltech.com/" target="_blank" class="proj-card" data-cat="service-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Absol+Tech" alt="Absol Tech" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Service Based</div>
+              <div class="proj-name">Absol Tech</div>
+              <div class="proj-desc">Linking exceptional talent with exceptional companies.</div>
+            </div>
+          </a>
+
+          <a href="https://solarcraft.ie/" target="_blank" class="proj-card" data-cat="information-based">
+            <div class="proj-img-wrap">
+              <img src="https://via.placeholder.com/400x200/13101e/7c3aed?text=Solar+Craft" alt="Solar Craft" loading="lazy">
+              <div class="proj-overlay"><div class="proj-eye"><ion-icon name="eye-outline"></ion-icon></div></div>
+            </div>
+            <div class="proj-body">
+              <div class="proj-cat-tag">Information Based</div>
+              <div class="proj-name">Solar Craft</div>
+              <div class="proj-desc">SOLARCRAFT LTD is the trusted choice for sustainable energy solutions.</div>
+            </div>
+          </a>
+
+        </div><!-- /projects-grid -->
+      </div>
+
+      <!-- ── CONTACT ── -->
+      <div class="page" id="page-contact">
+        <h2 class="page-title">Contact</h2>
+        <div class="contact-grid">
+          <div class="contact-info-box">
+            <h3>Get in Touch</h3>
+            <ul class="contact-list">
+              <li class="contact-item">
+                <div class="ci-icon"><ion-icon name="mail-outline"></ion-icon></div>
+                <div><div class="ci-label">Email</div><div class="ci-val"><a href="mailto:rabisahmed01@gmail.com">rabisahmed01@gmail.com</a></div></div>
+              </li>
+              <li class="contact-item">
+                <div class="ci-icon"><ion-icon name="phone-portrait-outline"></ion-icon></div>
+                <div><div class="ci-label">Phone</div><div class="ci-val"><a href="tel:+923240244362">+92 3240244362</a></div></div>
+              </li>
+              <li class="contact-item">
+                <div class="ci-icon"><ion-icon name="calendar-outline"></ion-icon></div>
+                <div><div class="ci-label">Birthday</div><div class="ci-val">Feb 28, 2006</div></div>
+              </li>
+              <li class="contact-item">
+                <div class="ci-icon"><ion-icon name="location-outline"></ion-icon></div>
+                <div><div class="ci-label">Location</div><div class="ci-val">C-68/2 Gulberg, near Cafe Piyala, Karachi</div></div>
+              </li>
+            </ul>
+          </div>
+          <div class="map-box">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d904.4329425796577!2d67.0807833900228!3d24.941205990364!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33f5a0972e021%3A0xdbec6c28dca5c78b!2sCafe%20Pyala!5e0!3m2!1sen!2s!4v1756453457979!5m2!1sen!2s" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+        <div class="social-section">
+          <h3>Connect with me</h3>
+          <div class="social-big">
+            <a href="https://www.linkedin.com/in/rabis-ahmed-548421295" target="_blank" class="social-big-link"><ion-icon name="logo-linkedin"></ion-icon> LinkedIn</a>
+            <a href="https://www.facebook.com/share/1FCeG1V5Gd/?mibextid=wwXIfr" target="_blank" class="social-big-link"><ion-icon name="logo-facebook"></ion-icon> Facebook</a>
+            <a href="https://www.instagram.com/whoisbunnyanyways?igsh=MXNhenZ3bDB4djQ5aQ%3D%3D&utm_source=qr" target="_blank" class="social-big-link"><ion-icon name="logo-instagram"></ion-icon> Instagram</a>
+            <a href="mailto:rabisahmed01@gmail.com" class="social-big-link"><ion-icon name="mail-outline"></ion-icon> Email Me</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /shell -->
+
+  <div class="footer-bar">© 2025 <span>Rabis Ahmed</span> · CMS Developer · Karachi, Pakistan</div>
+
+  <script>
+    // ── cursor ──
+    const cur = document.getElementById('cur');
+    const ring = document.getElementById('cur-ring');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+    (function animRing(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+
+    // ── tabs ──
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const pages = document.querySelectorAll('.page');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', ()=>{
+        tabBtns.forEach(b=>b.classList.remove('active'));
+        pages.forEach(p=>p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('page-'+btn.dataset.tab).classList.add('active');
+        if(btn.dataset.tab==='resume') animateSkills();
+      });
+    });
+
+    // ── skill bar animation ──
+    let skillsAnimated = false;
+    function animateSkills(){
+      if(skillsAnimated) return;
+      skillsAnimated = true;
+      document.querySelectorAll('.skill-fill').forEach(el=>{
+        const w = el.getAttribute('data-w');
+        setTimeout(()=>{ el.style.width = w; }, 150);
+      });
+    }
+
+    // ── portfolio filter ──
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        filterBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.filter;
+        document.querySelectorAll('.proj-card').forEach(card=>{
+          if(cat==='all' || card.dataset.cat===cat){
+            card.removeAttribute('data-hidden');
+            card.style.display='';
+          } else {
+            card.style.display='none';
+          }
+        });
+      });
+    });
+
+  </script>
+</body>
+</html>
